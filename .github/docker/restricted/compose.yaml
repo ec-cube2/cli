@@ -24,5 +24,8 @@ services:
       ECCUBE_RESTRICTED_PERMISSIONS: '1'
       ECCUBE_WRITABLE_DIRS: ${ECCUBE_WRITABLE_DIRS}
       ECCUBE_SITE_UID: ${SITE_UID}
+      # php:<ver>-apache の www-data の uid。restrict-permissions.sh は www-data に chown するので、
+      # 食い違えば RestrictedPermissionsTest::testPermissionsAreRestricted が失敗する
+      ECCUBE_WEB_UID: '33'
       # EC-CUBE は HTTP_URL (eccube_install.sh の既定は http://localhost:8000/) と違うホストへのアクセスを転送するので、合わせる
       ECCUBE_WEB_URL: http://localhost:${WEB_PORT}/

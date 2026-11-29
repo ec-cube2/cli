@@ -33,13 +33,16 @@ class RestrictedPermissionsTest extends IntegrationTestCase
     {
         $siteUid = (int) getenv('ECCUBE_SITE_UID');
         $this->assertGreaterThan(0, $siteUid, 'ECCUBE_SITE_UID が設定されていません');
+        $webUid = (int) getenv('ECCUBE_WEB_UID');
+        $this->assertGreaterThan(0, $webUid, 'ECCUBE_WEB_UID が設定されていません');
+        $this->assertNotSame($siteUid, $webUid);
         $this->assertNotEmpty(self::writableDirs(), 'ECCUBE_WRITABLE_DIRS が設定されていません');
 
         $this->assertSame($siteUid, fileowner(self::$eccubeRoot . '/data'));
         foreach (self::writableDirs() as $dir) {
             $path = self::$eccubeRoot . '/' . $dir;
             $this->assertDirectoryExists($path);
-            $this->assertNotSame($siteUid, fileowner($path), $dir . ' が Web サーバーの所有になっていません');
+            $this->assertSame($webUid, fileowner($path), $dir . ' が Web サーバー (ECCUBE_WEB_UID) の所有になっていません');
             $this->assertSame('755', sprintf('%o', fileperms($path) & 0777), $dir . ' の mode');
             $this->assertFalse(is_writable($path), $dir . ' に SSH ユーザーが書き込めます');
         }

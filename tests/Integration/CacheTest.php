@@ -7,6 +7,7 @@ class CacheTest extends IntegrationTestCase
     public function testClear()
     {
         $start = self::startClock();
+        self::seedCompiledFiles($start);
         $result = $this->eccube(['cache:clear']);
 
         $this->assertStringContainsString('キャッシュをクリアしました', $result->stdout, $result->describe());
@@ -18,6 +19,7 @@ class CacheTest extends IntegrationTestCase
     public function testClearWithoutWarmup()
     {
         $start = self::startClock();
+        self::seedCompiledFiles($start);
         $result = $this->eccube(['cache:clear', '--no-warmup']);
 
         $this->assertStringContainsString('キャッシュをクリアしました', $result->stdout, $result->describe());
@@ -27,6 +29,28 @@ class CacheTest extends IntegrationTestCase
 
         // 後続のテストのためにキャッシュを戻す
         $this->eccube(['cache:clear']);
+    }
+
+    /**
+     * 管理画面・PC・スマートフォン・モバイルのそれぞれに、コンパイル済みファイルを置く。
+     *
+     * 結合テストの中では PC 以外の画面を表示しないので、置いておかないと PC 以外のキャッシュを消せていなくても気付けない。
+     * Web サーバーの書き込み権限を絞った環境では、テストを動かすユーザーは templates_c に書き込めないので置かない (置けない)。
+     */
+    private static function seedCompiledFiles(int $start)
+    {
+        $templatesC = self::$eccubeRoot . '/data/Smarty/templates_c';
+        if (!is_writable($templatesC)) {
+            return;
+        }
+        foreach (['admin', 'default', 'sphone', 'mobile'] as $code) {
+            $dir = $templatesC . '/' . $code;
+            if (!is_dir($dir)) {
+                mkdir($dir);
+            }
+            $file = $dir . '/cli-test-seed.tpl.php';
+            touch($file, $start - 10);
+        }
     }
 
     /**
