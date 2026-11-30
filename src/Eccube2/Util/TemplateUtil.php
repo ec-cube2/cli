@@ -106,8 +106,19 @@ class TemplateUtil
      */
     public function clearCache($code)
     {
-        // realpath() は末尾の / を落とすので、区切りを足す
-        $templatesCDir = realpath(COMPILE_REALDIR . '../') . '/' . $code . '/';
+        // テンプレートのコードは templates_c 直下のディレクトリ名なので、パスの区切りや . / .. は受け付けない
+        if ($code === '' || $code === '.' || $code === '..' || strpbrk($code, '/\\') !== false) {
+            return false;
+        }
+
+        // templates_c は COMPILE_REALDIR (templates_c/<PC のテンプレートのコード>/) の親。
+        // realpath(COMPILE_REALDIR . '../') は、PC のキャッシュを消した後 (clearAllCache() の途中) に false になり、
+        // 削除先が /<code>/ になってしまうので使わない
+        $templatesCRoot = dirname(rtrim(COMPILE_REALDIR, '/\\'));
+        if (!is_dir($templatesCRoot)) {
+            return false;
+        }
+        $templatesCDir = $templatesCRoot . '/' . $code . '/';
 
         if (\SC_Helper_FileManager_Ex::deleteFile($templatesCDir) === false) {
             return false;

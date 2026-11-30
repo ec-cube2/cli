@@ -223,10 +223,12 @@ abstract class IntegrationTestCase extends TestCase
     {
         $root = self::$eccubeRoot;
         $siteUid = (int) getenv('ECCUBE_SITE_UID');
+        // 書き込み用ディレクトリとその中は Web サーバーの所有 (restrict-permissions.sh がそうしている)。
+        // 検査する時点のディレクトリの所有者を正解にすると、CLI がディレクトリごと作り直したときに気付けないので、固定の値と比べる
+        $webUid = (int) getenv('ECCUBE_WEB_UID');
         $writable = [];
         foreach (self::writableDirs() as $dir) {
-            // 書き込み用ディレクトリの中は、そのディレクトリと同じ所有者 (restrict-permissions.sh が Web サーバーにしている)
-            $writable[$dir] = fileowner($root . '/' . $dir);
+            $writable[$dir] = $webUid;
         }
 
         $problems = [];
