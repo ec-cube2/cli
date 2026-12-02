@@ -5,6 +5,7 @@
 #
 # - docroot 全体は SSH ユーザー (site) の所有で u=rwX,g=rX,o=rX
 # - Web サーバー (www-data) が書き込めるのは ECCUBE_WRITABLE_DIRS のディレクトリだけ (所有者を www-data にする)
+# - data/config/config.php に定数 UMASK (0022) を入れる
 #
 # 環境変数:
 #   ECCUBE_ROOT          EC-CUBE のルート
@@ -14,6 +15,13 @@ set -euo pipefail
 
 ROOT=${ECCUBE_ROOT:?ECCUBE_ROOT を指定してください}
 read -r -a WRITABLE_DIRS <<< "${ECCUBE_WRITABLE_DIRS:?ECCUBE_WRITABLE_DIRS を指定してください}"
+
+# CLI が作るファイルを誰でも書き込める mode にしないよう、定数 UMASK を設定する (EC-CUBE/ec-cube2#1473 と同じ定数)。
+# EC-CUBE は初期化で umask(0) にするので、未設定のままだと 0666 / 0777 になる
+CONFIG="$ROOT/data/config/config.php"
+if ! grep -q "'UMASK'" "$CONFIG"; then
+    sed -i "1a defined('UMASK') or define('UMASK', 0022);" "$CONFIG"
+fi
 
 # セットアップ (eccube_install.sh) のときのログは、この構成での結果と混ざらないよう消す
 rm -f "$ROOT"/data/logs/*.log

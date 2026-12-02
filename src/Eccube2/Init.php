@@ -50,6 +50,7 @@ class Init
         }
 
         require_once $htmlDir . '/require.php';
+        static::applyUmask();
         static::setErrorHandler();
         static::$init = true;
 
@@ -70,6 +71,21 @@ class Init
         $file = CLASS_EX_REALDIR . $path;
         if (file_exists($file)) {
             require_once $file;
+        }
+    }
+
+    /**
+     * data/config/config.php の定数 UMASK を umask に設定する。
+     *
+     * EC-CUBE は初期化 (SC_Initial::createCacheDir()) で umask(0) にして戻さないので、
+     * そのままでは CLI が作るファイルやディレクトリが誰でも書き込める 0666 / 0777 になる。
+     * EC-CUBE/ec-cube2#1473 は定数 UMASK で umask を設定できるようにするもので、それより前の版でも
+     * CLI では同じ定数を効かせる。未設定または false のときは何もしない (umask は EC-CUBE が決めたまま)。
+     */
+    public static function applyUmask()
+    {
+        if (defined('UMASK') && is_int(UMASK)) {
+            umask(UMASK);
         }
     }
 
