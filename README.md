@@ -89,6 +89,18 @@ Available commands:
   zip:update               郵便番号更新
 ```
 
+### 作成するファイルのパーミッション (`UMASK`)
+
+EC-CUBE は初期化の中で `umask(0)` にするため、CLI が作成するファイルやディレクトリは、既定では誰でも書き込める 0666 / 0777 になります。
+`data/config/config.php` に定数 `UMASK` を定義すると、CLI はその値を umask に設定します ([EC-CUBE/ec-cube2#1473](https://github.com/EC-CUBE/ec-cube2/pull/1473) と同じ定数です)。
+
+```php
+defined('UMASK') or define('UMASK', 0022);
+```
+
+- 未定義、または `false` のときは、これまでどおり EC-CUBE が決めた umask のままにします。
+- EC-CUBE 本体の `SC_Utils::sfCopyDir()` と `SC_Batch_Update` (`ownersstore:download`) は処理の中で umask を 0 にするため、この設定は効きません。
+
 
 ## Requirements
 
